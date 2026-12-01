@@ -717,7 +717,7 @@ def dashboard_coordenador(request):
     # ==========================================
 
     problematicas_por_tipo = list(
-        problematicas_atuais
+        EscolaProblematica.objects
         .order_by()
         .values("tipo_problematica__nome")
         .annotate(total=Count("id"))

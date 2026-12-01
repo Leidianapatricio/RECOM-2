@@ -1,7 +1,8 @@
-from datetime import date, time
+from datetime import time
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from escolas.models import Escola, EscolaProblematica, TipoProblematica
 from usuarios.models import Usuario
@@ -34,6 +35,7 @@ def cliente_coordenador(client, coordenador):
 
 @pytest.fixture
 def cenario_indicadores():
+    hoje = timezone.localdate()
     escolas = [
         Escola.objects.create(
             nome="Escola Municipal Horizonte",
@@ -54,19 +56,19 @@ def cenario_indicadores():
     RondaVisita.objects.create(
         escola=escolas[0],
         equipe="A",
-        data_visita=date(2026, 10, 19),
+        data_visita=hoje,
         horario=time(8, 0),
     )
     RondaVisita.objects.create(
         escola=escolas[0],
         equipe="B",
-        data_visita=date(2026, 10, 20),
+        data_visita=hoje,
         horario=time(9, 0),
     )
     RondaVisita.objects.create(
         escola=escolas[1],
         equipe="C",
-        data_visita=date(2026, 10, 20),
+        data_visita=hoje,
         horario=time(10, 0),
     )
     vandalismo = TipoProblematica.objects.create(nome="Vandalismo")
@@ -137,7 +139,7 @@ def test_ca07_6_atualizacao_reflete_novos_registros(cliente_coordenador):
     RondaVisita.objects.create(
         escola=escola,
         equipe="A",
-        data_visita=date(2026, 10, 21),
+        data_visita=timezone.localdate(),
         horario=time(9, 0),
     )
     tipo = TipoProblematica.objects.create(nome="Muro danificado")

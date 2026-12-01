@@ -508,3 +508,33 @@ apresenta esses totais e a descrição registrada para cada problemática.
 Os testes foram adicionados, mas não executados neste ambiente: não há Python
 instalado e o daemon do Docker não está disponível. A validação da execução
 permanece pendente.
+
+---
+
+# Validação da Sprint 3 — T70
+
+## T70 — Validar cálculos e permissões dos indicadores consolidados
+
+Os testes verificam os totais de escolas e visitas, escolas distintas
+visitadas, cobertura, totais e distribuição de problemáticas, coerência dos
+gráficos, filtro por período e controle de acesso ao dashboard do Coordenador.
+O gráfico de problemáticas agrega os registros de todas as situações para que
+sua distribuição corresponda ao total registrado.
+
+### Casos automatizados adicionados
+
+- `test_t70_indicadores_e_graficos_correspondem_aos_registros`: valida os
+  indicadores e a consistência dos dados dos gráficos.
+- `test_t70_periodo_personalizado_filtra_visitas_e_cobertura`: valida o filtro
+  por intervalo e seus efeitos nos indicadores de visitas e cobertura.
+- `test_t70_sem_registros_apresenta_zeros_e_graficos_consistentes`: valida os
+  zeros e gráficos vazios sem dados.
+- `test_t70_perfil_sem_permissao_e_redirecionado_para_seu_dashboard` e
+  `test_t70_usuario_anonimo_e_redirecionado_para_login`: validam os acessos
+  permitidos e bloqueados.
+
+### Resultado da execução
+
+Os testes foram adicionados, mas não executados neste ambiente: não há Python
+instalado e o daemon do Docker não está disponível. A validação da execução
+permanece pendente.

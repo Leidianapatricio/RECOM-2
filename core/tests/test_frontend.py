@@ -1,8 +1,9 @@
-from datetime import date, time
+from datetime import time
 import os
 
 import pytest
 from django.conf import settings
+from django.utils import timezone
 
 from escolas.models import Escola, EscolaProblematica, TipoProblematica
 from usuarios.models import Usuario
@@ -80,6 +81,7 @@ def valor_indicador(navegador, rotulo):
 
 def criar_cenario():
     """Cria registros usados pelos testes visuais do dashboard."""
+    hoje = timezone.localdate()
     primeira = Escola.objects.create(
         nome="Escola Municipal Horizonte",
         polo=1,
@@ -94,7 +96,7 @@ def criar_cenario():
         RondaVisita.objects.create(
             escola=escola,
             equipe="A",
-            data_visita=date(2026, 10, 20),
+            data_visita=hoje,
             horario=time(8 + indice, 0),
         )
     tipo = TipoProblematica.objects.create(nome="Vandalismo")
