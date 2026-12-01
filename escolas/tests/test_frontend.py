@@ -166,3 +166,4 @@ def test_listagem_vazia_informa_que_nao_ha_escolas(navegador, live_server):
     assert "Nenhuma escola encontrada." in navegador.find_element(
         By.TAG_NAME, "body"
     ).text
+    

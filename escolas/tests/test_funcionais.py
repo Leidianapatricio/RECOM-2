@@ -288,3 +288,4 @@ def test_ca04_3_escola_sem_problematicas_informa_inexistencia_de_registros(
     assert response.status_code == 200
     mensagem = "Nenhuma problemática registrada para esta escola."
     assert mensagem in response.content.decode()
+    
