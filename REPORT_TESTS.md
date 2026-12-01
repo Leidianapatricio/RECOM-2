@@ -480,3 +480,31 @@ do tipo de missão Entrada, disponibilização de cartão sem missão, ausência
 filtros, ausência de resultado adequado para filtros sem correspondência e erro
 500 no painel do Mediador. Os testes correspondentes permanecerão reprovados
 até que esses comportamentos sejam corrigidos e submetidos a uma nova execução.
+
+---
+
+# Validação da Sprint 3 — T65
+
+## T65 — Validar dados e totais do relatório de problemáticas
+
+O relatório de problemáticas agora calcula os totais por categoria depois da
+aplicação dos filtros. A soma dos totais por categoria deve corresponder ao
+total geral e ao conjunto de registros retornado pela consulta. A página também
+apresenta esses totais e a descrição registrada para cada problemática.
+
+### Casos automatizados adicionados
+
+- `test_t65_valida_total_geral_e_totais_por_categoria`: confere o total geral,
+  o agrupamento por categoria e os dados apresentados.
+- `test_t65_filtros_restringem_registros_e_totais_ao_mesmo_conjunto`: confere
+  que os filtros de escola e categoria restringem tanto os registros quanto
+  os totais.
+- `test_t65_consulta_sem_resultados_retorna_total_zero_e_sem_totais`: confere
+  total zero, agrupamento vazio e mensagem de ausência quando não há
+  correspondência.
+
+### Resultado da execução
+
+Os testes foram adicionados, mas não executados neste ambiente: não há Python
+instalado e o daemon do Docker não está disponível. A validação da execução
+permanece pendente.

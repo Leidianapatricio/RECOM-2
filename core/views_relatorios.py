@@ -363,6 +363,14 @@ def relatorio_problematicas(request):
 
     total_problematicas = problematicas.count()
 
+    totais_por_categoria = list(
+        problematicas
+        .order_by()
+        .values("tipo_problematica__nome")
+        .annotate(total=Count("pk"))
+        .order_by("tipo_problematica__nome")
+    )
+
     # Paginação
     paginator = Paginator(
         problematicas,
@@ -408,6 +416,7 @@ def relatorio_problematicas(request):
     contexto = {
         "page_obj": page_obj,
         "total_problematicas": total_problematicas,
+        "totais_por_categoria": totais_por_categoria,
 
         "polos": Escola.POLO_CHOICES,
         "escolas": escolas,

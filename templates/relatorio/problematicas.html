@@ -585,6 +585,10 @@ Relatório de Problemáticas - RECOM
                                 </th>
 
                                 <th>
+                                    Descrição
+                                </th>
+
+                                <th>
                                     Situação
                                 </th>
 
@@ -635,6 +639,14 @@ Relatório de Problemáticas - RECOM
                                     <td>
 
                                         {{ problematica.tipo_problematica.nome }}
+
+                                    </td>
+
+
+                                    <!-- DESCRIÇÃO -->
+                                    <td>
+
+                                        {{ problematica.observacoes|default:"—" }}
 
                                     </td>
 
@@ -713,6 +725,48 @@ Relatório de Problemáticas - RECOM
 
             {% endif %}
 
+        </div>
+
+    </div>
+
+
+    <!-- TOTAIS POR CATEGORIA (RESPEITAM OS FILTROS APLICADOS) -->
+    <div class="card shadow-sm mt-4">
+
+        <div class="card-header">
+            <strong>Totais por categoria</strong>
+        </div>
+
+        <div class="card-body">
+            <p class="mb-3">
+                Total de problemáticas encontradas:
+                <strong id="total-problematicas">{{ total_problematicas }}</strong>
+            </p>
+
+            {% if totais_por_categoria %}
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0" id="totais-por-categoria">
+                        <thead>
+                            <tr>
+                                <th scope="col">Categoria</th>
+                                <th scope="col">Quantidade</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in totais_por_categoria %}
+                                <tr>
+                                    <td>{{ item.tipo_problematica__nome }}</td>
+                                    <td>{{ item.total }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0" id="sem-totais-categoria">
+                    Nenhuma problemática encontrada para calcular os totais.
+                </p>
+            {% endif %}
         </div>
 
     </div>
