@@ -483,46 +483,195 @@ até que esses comportamentos sejam corrigidos e submetidos a uma nova execuçã
 
 ---
 
-# Validação da Sprint 3 — T65
+# Validação, execução de testes e protótipo — Sprint 3
 
-## T65 — Validar dados e totais do relatório de problemáticas
+## Identificação
 
-O relatório de problemáticas agora calcula os totais por categoria depois da
-aplicação dos filtros. A soma dos totais por categoria deve corresponder ao
-total geral e ao conjunto de registros retornado pela consulta. A página também
-apresenta esses totais e a descrição registrada para cada problemática.
+- **Projeto:** RECOM — Ronda Escolar Comunitária
+- **Data da validação:** 01/12/2026
+- **Escopo:** relatórios de atividades e problemáticas, indicadores gerenciais,
+  execução da suíte de QA e verificação de disponibilidade do protótipo.
+- **Ferramentas:** Pytest, pytest-django e Selenium/Chrome para testes de
+  interface.
+- **Ambiente:** Windows, Python 3.13, Django 6.0.3.
+- **Protótipo em produção:** <https://recomgcmjp.vercel.app/>
 
-### Casos automatizados adicionados
+A aplicação publicada foi consultada somente por uma requisição HTTP GET. Não
+foram realizadas alterações na aplicação, nos dados ou na configuração de
+produção.
 
-- `test_t65_valida_total_geral_e_totais_por_categoria`: confere o total geral,
-  o agrupamento por categoria e os dados apresentados.
-- `test_t65_filtros_restringem_registros_e_totais_ao_mesmo_conjunto`: confere
-  que os filtros de escola e categoria restringem tanto os registros quanto
-  os totais.
-- `test_t65_consulta_sem_resultados_retorna_total_zero_e_sem_totais`: confere
-  total zero, agrupamento vazio e mensagem de ausência quando não há
-  correspondência.
+## Como executar os testes no terminal
 
----
+Execute os testes por grupo a partir da raiz do repositório, no PowerShell:
 
-# Validação da Sprint 3 — T70
+```powershell
+python -m pytest --ds=recom.settings -v core\tests\test_funcionais.py
+python -m pytest --ds=recom.settings -v core\tests\test_unitarios.py
+python -m pytest --ds=recom.settings -v core\tests\test_frontend.py
+```
 
-## T70 — Validar cálculos e permissões dos indicadores consolidados
+Para executar todos os testes do módulo `core` em uma única execução:
 
-Os testes verificam os totais de escolas e visitas, escolas distintas
-visitadas, cobertura, totais e distribuição de problemáticas, coerência dos
-gráficos, filtro por período e controle de acesso ao dashboard do Coordenador.
-O gráfico de problemáticas agrega os registros de todas as situações para que
-sua distribuição corresponda ao total registrado.
+```powershell
+python -m pytest --ds=recom.settings -v core\tests
+```
 
-### Casos automatizados adicionados
+Para executar um teste individual, acrescente `::nome_do_teste` ao caminho do
+arquivo. Por exemplo:
 
-- `test_t70_indicadores_e_graficos_correspondem_aos_registros`: valida os
-  indicadores e a consistência dos dados dos gráficos.
-- `test_t70_periodo_personalizado_filtra_visitas_e_cobertura`: valida o filtro
-  por intervalo e seus efeitos nos indicadores de visitas e cobertura.
-- `test_t70_sem_registros_apresenta_zeros_e_graficos_consistentes`: valida os
-  zeros e gráficos vazios sem dados.
-- `test_t70_perfil_sem_permissao_e_redirecionado_para_seu_dashboard` e
-  `test_t70_usuario_anonimo_e_redirecionado_para_login`: validam os acessos
-  permitidos e bloqueados.
+```powershell
+python -m pytest --ds=recom.settings -v "core\tests\test_funcionais.py::test_ca12_2_e_ca12_4_relatorio_exibe_dados_e_total"
+```
+
+Os testes de `test_frontend.py` usam Selenium e precisam de Chrome e
+ChromeDriver/WebDriver disponíveis. O marcador `selenium` ainda não está
+registrado em uma configuração do pytest; isso gera um aviso, mas não impede a
+execução.
+
+## Resultado da execução Sprint 3
+
+### Comando executado
+
+```powershell
+python -m pytest --ds=recom.settings -q core\tests
+```
+
+| Grupo | Arquivo | Resultado |
+|---|---|---:|
+| Funcionais — relatórios e indicadores | `core/tests/test_funcionais.py` | Aprovado |
+| Unitários | `core/tests/test_unitarios.py` | Aprovado |
+| Interface — Selenium | `core/tests/test_frontend.py` | Aprovado |
+| **Total** | **Módulo `core`** | **33 aprovados, 0 reprovados** |
+
+A execução terminou com código de saída `0`. O pytest emitiu um aviso não
+bloqueante sobre o marcador `selenium` não registrado.
+
+### Falhas inicialmente observadas e resolução
+
+Na execução anterior à atualização das assertions, quatro testes falharam por
+esperarem nomes de contexto, títulos e mensagens antigos. A implementação atual
+já expunha o indicador e os estados vazios com nomes diferentes; não foi
+identificada falha funcional nesses quatro casos.
+
+| Teste | Divergência observada | Ajuste feito |
+|---|---|---|
+| `test_ca07_2_apresenta_quantidade_de_escolas_com_visitas` | Esperava `escolas_com_visitas`; a view fornece `escolas_visitadas` | Assertion atualizada para o nome atual do contexto |
+| `test_ca07_7_indicadores_sem_dados_apresentam_zero_ou_mensagem` | Esperava mensagens genéricas de ausência | Assertions atualizadas para as mensagens do dashboard |
+| `test_dashboard_exibe_indicadores_e_principais_problematicas` | Esperava o título “Escolas Problemáticas por Tipo” | Assertion atualizada para “Principais Problemáticas” |
+| `test_dashboard_sem_dados_exibe_zeros_e_mensagens` | Esperava mensagens antigas para o dashboard vazio | Assertions atualizadas para as mensagens exibidas atualmente |
+
+Após os ajustes, os quatro testes passaram na execução completa de 33 testes.
+Nenhuma dessas quatro ocorrências foi mantida como defeito funcional.
+
+## Casos Sprint 3 e resultados — US12, US13 e US14
+
+Os casos planejados anteriormente em `SPRINT3_TEST_CASES.md` foram
+incorporados abaixo para manter a especificação e os resultados em um único
+relatório. “Parcial” indica que o comportamento foi exercitado em conjunto,
+mas não no cenário isolado originalmente especificado.
+
+### US12 — Relatório de atividades
+
+| ID | Critério | Cenário, ação e resultado esperado | Resultado Sprint 3 / evidência |
+|---|---|---|---|
+| CT-US12-01 | CA12.1 | Coordenador autenticado abre o relatório; acesso permitido e relatório exibido | **Aprovado** — `test_ca12_1_perfis_autorizados_podem_acessar_relatorio` |
+| CT-US12-02 | CA12.1 | Mediador autenticado tenta abrir o relatório; acesso negado | **Aprovado** — `test_ca12_1_perfil_nao_autorizado_nao_pode_acessar_relatorio` |
+| CT-US12-03 | CA12.2 | Consultar atividades com data, escola, equipe e tipos conhecidos; os campos disponíveis aparecem em cada resultado | **Aprovado** — `test_ca12_2_e_ca12_4_relatorio_exibe_dados_e_total` |
+| CT-US12-04 | CA12.3 | Filtrar atividades de períodos distintos pelas datas inicial e final; incluir as datas limite e excluir as demais | **Parcial** — o intervalo e a exclusão de registros fora dele passaram; os limites exatos do intervalo não foram exercitados |
+| CT-US12-05 | CA12.3 | Filtrar atividades de escolas diferentes por uma escola; manter somente os resultados dessa escola | **Aprovado em conjunto** — mesmo teste combinado de período e escola |
+| CT-US12-06 | CA12.4 | Consultar resultados filtrados; apresentar o total correspondente ao conjunto retornado, sem depender da paginação | **Parcial** — total filtrado verificado; o cenário não ultrapassa o limite de paginação |
+| CT-US12-07 | CA12.5 | Aplicar período e escola juntos; todas as linhas exibidas correspondem a ambos os filtros | **Aprovado** — `test_ca12_3_e_ca12_5_filtros_de_periodo_e_escola_restringem_resultados` |
+| CT-US12-08 | CA12.6 | Consultar um filtro sem correspondências; lista vazia e mensagem de ausência | **Aprovado** — `test_ca12_6_consulta_sem_resultados_informa_que_nao_ha_visitas` |
+| CT-US12-09 | CA12.1 | GCM com atividades próprias e de outras equipes consulta o relatório; vê somente registros autorizados | **Pendente de cobertura** — a suíte verifica acesso do GCM, mas não isolamento dos registros por equipe/viatura |
+
+### US13 — Relatório de problemáticas escolares
+
+| ID | Critério | Cenário, ação e resultado esperado | Resultado Sprint 3 / evidência |
+|---|---|---|---|
+| CT-US13-01 | CA13.1 | Administrador, Coordenador e GCM autenticados abrem o relatório; acesso permitido | **Aprovado** — `test_ca13_1_perfis_autorizados_podem_acessar_relatorio` |
+| CT-US13-02 | CA13.1 | Mediador autenticado tenta abrir o relatório; acesso negado | **Aprovado** — `test_ca13_1_perfil_nao_autorizado_nao_pode_acessar_relatorio` |
+| CT-US13-03 | CA13.2 | Consultar registros com escola, categoria, observação e data; exibir os campos disponíveis | **Aprovado** — `test_ca13_2_relatorio_exibe_escola_categoria_descricao_e_data` |
+| CT-US13-04 | CA13.3 | Filtrar problemáticas de escolas diferentes por uma escola; manter somente seus registros | **Parcial** — o filtro de escola é verificado junto ao de categoria |
+| CT-US13-05 | CA13.3 | Filtrar categorias diferentes por uma categoria; manter somente seus registros | **Parcial** — o filtro de categoria é verificado junto ao de escola |
+| CT-US13-06 | CA13.4 | Consultar registros de pelo menos duas categorias; totais por categoria e soma correspondem aos registros | **Aprovado** — `test_ca13_4_valida_total_geral_e_totais_por_categoria` |
+| CT-US13-07 | CA13.5 | Aplicar escola e categoria juntas; registros e totais devem refletir o mesmo conjunto | **Aprovado** — `test_ca13_3_e_ca13_5_filtros_restringem_registros_e_totais` |
+| CT-US13-08 | CA13.6 | Consultar filtro sem correspondências; lista/totais vazios ou zero e mensagem de ausência | **Aprovado** — `test_ca13_6_consulta_sem_resultados_informa_ausencia_de_registros` |
+
+### US14 — Indicadores gerenciais consolidados
+
+| ID | Critério | Cenário, ação e resultado esperado | Resultado Sprint 3 / evidência |
+|---|---|---|---|
+| CT-US14-01 | CA14.1 | Com escolas ativas e inativas, totais e indicador de ativas/inativas correspondem ao cadastro | **Parcial** — T70 verifica total e ativas; falta assertion explícita do total de inativas |
+| CT-US14-02 | CA14.2 | Uma escola tem várias visitas e outra uma; contar cada escola uma única vez | **Aprovado** — T70 valida escolas distintas visitadas; CA07.2 foi revalidado |
+| CT-US14-03 | CA14.3 | Existirem visitas em datas distintas; total corresponde ao período consultado | **Aprovado** — `test_t70_indicadores_e_graficos_correspondem_aos_registros` |
+| CT-US14-04 | CA14.4 | Existirem problemáticas ativas, em acompanhamento e resolvidas; total corresponde aos registros | **Aprovado** — cenário e total verificados no teste T70 |
+| CT-US14-05 | CA14.5 | Existirem problemáticas de categorias diferentes; distribuição e soma dos totais correspondem | **Aprovado** — T70 valida categorias e valores do gráfico |
+| CT-US14-06 | CA14.6 | Selecionar intervalo personalizado com visitas dentro e fora; atualizar indicadores e cobertura | **Aprovado** — `test_t70_periodo_personalizado_filtra_visitas_e_cobertura` |
+| CT-US14-07 | CA14.7 | Comparar rótulos e valores dos gráficos com agrupamentos dos registros | **Aprovado** — T70 valida dados de gráficos de categorias, cobertura e equipe |
+| CT-US14-08 | CA14.8 | Sem registros, apresentar zeros, evitar divisão por zero e mostrar estados vazios | **Aprovado** — `test_t70_sem_registros_apresenta_zeros_e_graficos_consistentes` |
+| CT-US14-09 | CA14.9 | Coordenador acessa; perfis sem permissão são redirecionados/bloqueados; anônimo vai ao login | **Aprovado** — `test_t70_perfil_sem_permissao_e_redirecionado_para_seu_dashboard` e `test_t70_usuario_anonimo_e_redirecionado_para_login` |
+
+### Regressão de pendências anteriores
+
+| ID | Critério relacionado | Resultado Sprint 3 |
+|---|---|---|
+| CT-REG-01 | CA05.6 — campo de observações complementares da visita | **Não revalidado** nesta execução; NC-01 permanece sem nova evidência |
+| CT-REG-02 | CA07.2 — contagem distinta de escolas visitadas | **Aprovado** — o indicador `escolas_visitadas` foi validado sem duplicidade |
+| CT-REG-03 | CA08.5 — tipo de missão “Entrada” | **Não revalidado**; manter o status histórico da NC-03 até nova execução |
+| CT-REG-04 | CA08.3/CA08.8 — impedir Cartão Programa sem missão | **Não revalidado**; manter o status histórico da NC-04 até nova execução |
+| CT-REG-05 | CA09.5 — filtros de data e escola/local para cartões | **Não revalidado**; manter o status histórico da NC-05 até nova execução |
+| CT-REG-06 | CA09.7 — mensagem de consulta de cartões sem resultados | **Não revalidado**; manter o status histórico da NC-06 até nova execução |
+| CT-REG-07 | CA11.2 — painel do Mediador após autenticação | **Não revalidado**; manter o status histórico da NC-07 até nova execução |
+
+## Checklist CA15 — execução de testes e correção de falhas
+
+| Critério | Situação | Evidência / pendência |
+|---|---|---|
+| CA15.1 — Executar testes funcionais da Sprint 3 | **Concluído** | Testes funcionais de relatórios e indicadores executados; aprovados |
+| CA15.2 — Executar testes automatizados de back-end e interface | **Concluído** | 33 testes de `core`, incluindo testes funcionais, unitários e Selenium, aprovados |
+| CA15.3 — Registrar falhas identificadas | **Concluído** | Quatro falhas iniciais de assertions obsoletas foram registradas acima e classificadas como divergência de expectativa, não defeito funcional |
+| CA15.4 — Corrigir pendências priorizadas de sprints anteriores | **Parcial** | CA07.2 foi revalidado e aprovado. Pendências históricas de Sprint 1/2 não foram todas reexecutadas nesta validação; não são declaradas corrigidas sem nova evidência |
+| CA15.5 — Reexecutar testes afetados pelas correções | **Concluído para esta validação** | A suíte completa de `core` foi reexecutada após os ajustes e passou: 33/33 |
+| CA15.6 — Documentar resultados e pendências | **Concluído** | Resultados, limitações e itens não revalidados registrados neste relatório |
+
+### Pendências anteriores que exigem revalidação
+
+O relatório histórico da Sprint 2 registrou NC-03 a NC-07: tipo de missão
+Entrada ausente; cartão disponibilizado sem missão; filtros da consulta de
+cartões ausentes; consulta filtrada sem mensagem adequada; e erro 500 no painel
+do Mediador. Esses pontos não foram abrangidos pela execução de `core/tests`
+em 01/12/2026. Seus status permanecem **não revalidados nesta execução**; a
+conclusão histórica da Sprint 2 não deve ser interpretada como confirmação do
+estado atual do código.
+
+A NC-02 da Sprint 1, referente ao indicador de escolas visitadas, foi
+revalidada na Sprint 3 e está **aprovada**. A NC-01 da Sprint 1 e os demais
+itens de regressão listados acima continuam sem revalidação nesta execução.
+
+## Checklist CA16 — protótipo para avaliação
+
+Foi feita somente uma consulta HTTP GET à página inicial da aplicação indicada.
+Em 01/12/2026, ela respondeu **HTTP 200** e apresentou o título
+“RECOM - Ronda Escolar Comunitária”. Nenhuma operação de escrita ou alteração
+foi feita na aplicação em produção.
+
+| Critério | Situação | Evidência / pendência |
+|---|---|---|
+| CA16.1 — Disponibilizar versão acessível | **Verificado parcialmente** | A página inicial da URL informada respondeu HTTP 200. Outras rotas não foram verificadas |
+| CA16.2 — Autenticação de avaliadores autorizados | **Não avaliado** | Não foram fornecidas credenciais de avaliador para testar autenticação |
+| CA16.3 — Funcionalidades previstas para demonstração | **Não avaliado integralmente** | A verificação foi limitada à página inicial; os fluxos de demonstração não foram percorridos |
+| CA16.4 — Dados adequados para avaliação | **Não avaliado** | Não foi feita auditoria dos dados disponíveis na instância de produção |
+| CA16.5 — Registrar problemas e sugestões recebidos | **Não avaliado** | Não houve sessão de avaliação ou feedback recebido nesta execução |
+| CA16.6 — Documentar limitações conhecidas | **Parcial** | Este relatório lista limitações e pendências de teste conhecidas; ainda é necessária validação do protótipo com avaliadores |
+
+### Limitações conhecidas após esta execução
+
+- O teste de isolamento de registros do GCM, CT-US12-09, ainda não está
+  automatizado.
+- Os itens CT-REG-01 e CT-REG-03 a CT-REG-07, incluindo as pendências
+  históricas da Sprint 2, não foram reexecutados nesta validação.
+- A aplicação em produção foi verificada apenas quanto à disponibilidade da
+  página inicial; autenticação de avaliadores, fluxos de demonstração e dados
+  não foram auditados.
+- O pytest continua emitindo aviso de marcador `selenium` não registrado,
+  embora os três testes de interface tenham passado.
