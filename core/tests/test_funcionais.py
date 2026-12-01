@@ -103,8 +103,8 @@ def test_ca07_2_apresenta_quantidade_de_escolas_com_visitas(
     """CA07.2: valida a quantidade distinta de escolas visitadas."""
     response = cliente_coordenador.get(reverse("core:dashboard_coordenador"))
 
-    assert "escolas_com_visitas" in response.context
-    assert response.context["escolas_com_visitas"] == 2
+    assert "escolas_visitadas" in response.context
+    assert response.context["escolas_visitadas"] == 2
     assert "Escolas Visitadas" in response.content.decode()
 
 
@@ -163,9 +163,12 @@ def test_ca07_7_indicadores_sem_dados_apresentam_zero_ou_mensagem(
     assert response.context["total_escolas"] == 0
     assert response.context["total_visitas"] == 0
     assert response.context["total_problematicas"] == 0
-    conteudo = response.content.decode()
-    assert "Nenhuma escola encontrada." in conteudo
-    assert "Nenhuma problemática cadastrada." in conteudo
+    conteudo = " ".join(response.content.decode().split())
+    assert "Nenhuma escola ativa encontrada." in conteudo
+    assert (
+        "Nenhuma problemática ativa ou em acompanhamento encontrada."
+        in conteudo
+    )
 
 
 def criar_escola_t70(nome, polo, *, ativa=True, bairro="Centro"):

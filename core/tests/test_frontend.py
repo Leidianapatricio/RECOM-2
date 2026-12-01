@@ -119,7 +119,7 @@ def test_dashboard_exibe_indicadores_e_principais_problematicas(
     assert valor_indicador(navegador, "Total de Visitas") == "2"
     conteudo = navegador.find_element(By.TAG_NAME, "body").text
     assert "Vandalismo" in conteudo
-    assert "Escolas Problemáticas por Tipo" in conteudo
+    assert "Principais Problemáticas" in conteudo
 
 
 def test_dashboard_sem_dados_exibe_zeros_e_mensagens(navegador, live_server):
@@ -129,8 +129,8 @@ def test_dashboard_sem_dados_exibe_zeros_e_mensagens(navegador, live_server):
     assert valor_indicador(navegador, "Total de Escolas") == "0"
     assert valor_indicador(navegador, "Total de Visitas") == "0"
     conteudo = navegador.find_element(By.TAG_NAME, "body").text
-    assert "Nenhuma escola encontrada." in conteudo
-    assert "Nenhuma problemática cadastrada." in conteudo
+    assert "Nenhuma escola ativa encontrada." in conteudo
+    assert "Nenhuma problemática ativa ou em acompanhamento encontrada." in conteudo
 
 
 def test_dashboard_atualiza_indicadores_apos_novos_registros(
