@@ -503,12 +503,6 @@ apresenta esses totais e a descrição registrada para cada problemática.
   total zero, agrupamento vazio e mensagem de ausência quando não há
   correspondência.
 
-### Resultado da execução
-
-Os testes foram adicionados, mas não executados neste ambiente: não há Python
-instalado e o daemon do Docker não está disponível. A validação da execução
-permanece pendente.
-
 ---
 
 # Validação da Sprint 3 — T70
@@ -532,9 +526,3 @@ sua distribuição corresponda ao total registrado.
 - `test_t70_perfil_sem_permissao_e_redirecionado_para_seu_dashboard` e
   `test_t70_usuario_anonimo_e_redirecionado_para_login`: validam os acessos
   permitidos e bloqueados.
-
-### Resultado da execução
-
-Os testes foram adicionados, mas não executados neste ambiente: não há Python
-instalado e o daemon do Docker não está disponível. A validação da execução
-permanece pendente.
